@@ -58,6 +58,36 @@ class Controller:
         self._view.lista_visualizzazione_2.controls.append(ft.Text(f"Archi < {soglia}: {minori}, Archi > {soglia}: {maggiori}"))
         self._view.page.update()
 
+
+
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+
+    def handle_cammino_minimo(self, e):
+        """Callback per il pulsante 'Cammino Minimo'."""
+        if self._model.G.number_of_edges() == 0:
+            self._view.show_alert("Crea prima il grafo.")
+            return
+
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+
+        # Si può usare una delle due tecniche
+        #cammino = self._model.get_shortest_path_rec(soglia)
+        cammino = self._model.get_shortest_path_nx(soglia)
+
+        self._view.lista_visualizzazione_3.controls.clear()
+        if len(cammino) == 0:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Nessun cammino valido con archi di peso > {soglia}"))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Cammino minimo:"))
+            for i in range(len(cammino) - 1):
+                a = cammino[i]
+                b = cammino[i + 1]
+                peso = self._model.G[a][b]["weight"]
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f"{a} --> {b} [peso: {peso:.2f}]"))
+        self._view.page.update()
 
